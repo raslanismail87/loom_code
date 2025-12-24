@@ -18,8 +18,7 @@ describe("LoomCode partial failure handling", () => {
 			},
 		])
 
-		candidates.should.have
-			.property("WorkerB")("WorkerA" in candidates)
-			.should.equal(false)
+		candidates.should.have.property("WorkerB")
+		("WorkerA" in candidates).should.equal(false)
 	})
 })

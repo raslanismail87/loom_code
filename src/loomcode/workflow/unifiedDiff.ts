@@ -44,7 +44,8 @@ export async function validateUnifiedDiffPaths(unifiedDiff: string, cwd: string)
 	const files = getUnifiedDiffFiles(unifiedDiff)
 	for (const file of files) {
 		const resolved = resolveWorkspacePath(cwd, file.path)
-		const inWorkspace = isLocatedInPath(cwd, resolved ?? path.join(cwd, file.path))
+		const resolvedPath = typeof resolved === "string" ? resolved : resolved?.absolutePath
+		const inWorkspace = isLocatedInPath(cwd, resolvedPath ?? path.join(cwd, file.path))
 		if (!inWorkspace) {
 			throw new Error(`Diff path outside workspace: ${file.path}`)
 		}
