@@ -1,5 +1,6 @@
 import { Anthropic } from "@anthropic-ai/sdk"
 import { AssistantMessageContent } from "@core/assistant-message"
+import { LoomCodeWorkflowState } from "@shared/loomcode/workflow"
 import { ClineAskResponse } from "@shared/WebviewMessage"
 import type { HookExecution } from "./types/HookExecution"
 
@@ -56,6 +57,7 @@ export class TaskState {
 	apiRequestsSinceLastTodoUpdate: number = 0
 	currentFocusChainChecklist: string | null = null
 	todoListWasUpdatedByUser: boolean = false
+	loomcodeWorkflowState?: LoomCodeWorkflowState
 
 	// Task Abort / Cancellation
 	abort: boolean = false

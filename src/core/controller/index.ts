@@ -816,6 +816,7 @@ export class Controller {
 		const autoApprovalSettings = this.stateManager.getGlobalSettingsKey("autoApprovalSettings")
 		const browserSettings = this.stateManager.getGlobalSettingsKey("browserSettings")
 		const focusChainSettings = this.stateManager.getGlobalSettingsKey("focusChainSettings")
+		const loomcodeWorkflowConfig = this.stateManager.getGlobalSettingsKey("loomcodeWorkflowConfig")
 		const dictationSettings = this.stateManager.getGlobalSettingsKey("dictationSettings")
 		const preferredLanguage = this.stateManager.getGlobalSettingsKey("preferredLanguage")
 		const openaiReasoningEffort = this.stateManager.getGlobalSettingsKey("openaiReasoningEffort")
@@ -887,10 +888,12 @@ export class Controller {
 			currentTaskItem,
 			clineMessages,
 			currentFocusChainChecklist: this.task?.taskState.currentFocusChainChecklist || null,
+			loomcodeWorkflowState: this.task?.taskState.loomcodeWorkflowState,
 			checkpointManagerErrorMessage,
 			autoApprovalSettings,
 			browserSettings,
 			focusChainSettings,
+			loomcodeWorkflowConfig,
 			dictationSettings: updatedDictationSettings,
 			preferredLanguage,
 			openaiReasoningEffort,

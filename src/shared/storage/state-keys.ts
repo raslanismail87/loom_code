@@ -5,6 +5,7 @@ import { ClineRulesToggles } from "@shared/cline-rules"
 import { DictationSettings } from "@shared/DictationSettings"
 import { FocusChainSettings } from "@shared/FocusChainSettings"
 import { HistoryItem } from "@shared/HistoryItem"
+import { LoomCodeWorkflowConfig } from "@shared/loomcode/workflow"
 import { McpDisplayMode } from "@shared/McpDisplayMode"
 import { WorkspaceRoot } from "@shared/multi-root/types"
 import { GlobalInstructionsFile } from "@shared/remote-config/schema"
@@ -131,6 +132,7 @@ export interface Settings {
 	subagentsEnabled: boolean
 	enableParallelToolCalling: boolean
 	backgroundEditEnabled: boolean
+	loomcodeWorkflowConfig: LoomCodeWorkflowConfig
 
 	// Model-specific settings
 	hicapModelId: string | undefined

@@ -11,6 +11,7 @@ import { ClineRulesToggles } from "./cline-rules"
 import { DictationSettings } from "./DictationSettings"
 import { FocusChainSettings } from "./FocusChainSettings"
 import { HistoryItem } from "./HistoryItem"
+import { LoomCodeWorkflowConfig, LoomCodeWorkflowState } from "./loomcode/workflow"
 import { McpDisplayMode } from "./McpDisplayMode"
 import { ClineMessageModelInfo } from "./messages"
 import { OnboardingModelGroup } from "./proto/cline/state"
@@ -107,6 +108,8 @@ export interface ExtensionState {
 	nativeToolCallSetting?: boolean
 	enableParallelToolCalling?: boolean
 	backgroundEditEnabled?: boolean
+	loomcodeWorkflowState?: LoomCodeWorkflowState
+	loomcodeWorkflowConfig: LoomCodeWorkflowConfig
 }
 
 export interface ClineMessage {

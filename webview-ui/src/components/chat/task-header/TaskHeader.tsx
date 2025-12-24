@@ -14,6 +14,7 @@ import { CheckpointError } from "./CheckpointError"
 import ContextWindow from "./ContextWindow"
 import { FocusChain } from "./FocusChain"
 import { highlightText } from "./Highlights"
+import { LoomCodeWorkflowPanel } from "./LoomCodeWorkflowPanel"
 
 const IS_DEV = process.env.IS_DEV === '"true"'
 interface TaskHeaderProps {
@@ -219,6 +220,7 @@ const TaskHeader: React.FC<TaskHeaderProps> = ({
 
 			{/* Display Focus Chain To-Do List */}
 			<FocusChain currentTaskItemId={currentTaskItem?.id} lastProgressMessageText={lastProgressMessageText} />
+			<LoomCodeWorkflowPanel />
 		</div>
 	)
 }

@@ -134,6 +134,17 @@ export class ToolExecutor {
 		this.registerToolHandlers()
 	}
 
+	public async applyPatchForWorkflow(patch: string): Promise<ToolResponse> {
+		const config = this.asToolConfig()
+		const block: ToolUse = {
+			type: "tool_use",
+			name: ClineDefaultTool.APPLY_PATCH,
+			params: { input: patch },
+			partial: false,
+		}
+		return await this.coordinator.execute(config, block)
+	}
+
 	// Create a properly typed TaskConfig object for handlers
 	// NOTE: modifying this object in the tool handlers is okay since these are all references to the singular ToolExecutor instance's variables. However, be careful modifying this object assuming it will update the ToolExecutor instance, e.g. config.browserSession = ... will not update the ToolExecutor.browserSession instance variable. Use applyLatestBrowserSettings() instead.
 	private asToolConfig(): TaskConfig {

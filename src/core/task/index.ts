@@ -79,6 +79,9 @@ import {
 	FullCommandExecutorConfig,
 	StandaloneTerminalManager,
 } from "@/integrations/terminal"
+import { writeLoomCodeAuditLog } from "@/loomcode/workflow/audit"
+import { runLoomCodeWorkflow } from "@/loomcode/workflow/runner"
+import { unifiedDiffToApplyPatch, validateUnifiedDiffPaths } from "@/loomcode/workflow/unifiedDiff"
 import { ClineError, ClineErrorType, ErrorService } from "@/services/error"
 import { telemetryService } from "@/services/telemetry"
 import {
@@ -105,6 +108,7 @@ import { TaskState } from "./TaskState"
 import { ToolExecutor } from "./ToolExecutor"
 import { detectAvailableCliTools, extractProviderDomainFromUrl, updateApiReqMsg } from "./utils"
 import { buildUserFeedbackContent } from "./utils/buildUserFeedbackContent"
+import { extractUserPromptFromContent } from "./utils/extractUserPromptFromContent"
 
 export type ToolResponse = ClineToolResponseContent
 
@@ -1327,6 +1331,12 @@ export class Task {
 	}
 
 	private async initiateTaskLoop(userContent: ClineContent[]): Promise<void> {
+		const loomcodeWorkflowConfig = this.stateManager.getGlobalSettingsKey("loomcodeWorkflowConfig")
+		if (loomcodeWorkflowConfig) {
+			await this.runLoomCodeWorkflowLoop(userContent, loomcodeWorkflowConfig)
+			return
+		}
+
 		let nextUserContent = userContent
 		let includeFileDetails = true
 		while (!this.taskState.abort) {
@@ -1354,6 +1364,70 @@ export class Task {
 				this.taskState.consecutiveMistakeCount++
 			}
 		}
+	}
+
+	private async runLoomCodeWorkflowLoop(
+		userContent: ClineContent[],
+		loomcodeWorkflowConfig: import("@shared/loomcode/workflow").LoomCodeWorkflowConfig,
+	): Promise<void> {
+		const taskPrompt = extractUserPromptFromContent(userContent)
+		if (!taskPrompt) {
+			await this.say("error", "LoomCode workflow could not determine the task prompt.")
+			return
+		}
+
+		const emitState = async (state: import("@shared/loomcode/workflow").LoomCodeWorkflowState) => {
+			this.taskState.loomcodeWorkflowState = state
+			this.taskState.currentFocusChainChecklist = this.formatLoomCodeChecklist(state.todos)
+			await this.postStateToWebview()
+			await this.say("task_progress", this.taskState.currentFocusChainChecklist ?? "")
+		}
+
+		const emitLog = async (message: string) => {
+			const timestamp = new Date().toISOString()
+			await this.say("text", `[LoomCode ${timestamp}] ${message}`)
+		}
+
+		try {
+			const result = await runLoomCodeWorkflow({
+				task: taskPrompt,
+				apiConfiguration: this.stateManager.getApiConfiguration(),
+				config: loomcodeWorkflowConfig,
+				emitState,
+				emitLog,
+			})
+
+			if (!result.finalVerifier.pass) {
+				await this.say("text", `[LoomCode] Final verifier failed: ${result.finalVerifier.reasons.join("; ")}`)
+				return
+			}
+
+			await validateUnifiedDiffPaths(result.combinedDiff, this.cwd)
+			const { patch, files } = unifiedDiffToApplyPatch(result.combinedDiff)
+			await this.toolExecutor.applyPatchForWorkflow(patch)
+			await writeLoomCodeAuditLog({
+				taskId: this.taskId,
+				sessionId: this.ulid,
+				files,
+				diff: result.combinedDiff,
+			})
+		} catch (error) {
+			const message = error instanceof Error ? error.message : "Unknown LoomCode workflow error"
+			await this.say("error", message)
+		}
+	}
+
+	private formatLoomCodeChecklist(todos: import("@shared/loomcode/workflow").LoomCodeTodoWorkflowState[]): string | null {
+		if (!todos.length) {
+			return null
+		}
+		return todos
+			.map((todo) => {
+				const checkbox = todo.status === "completed" ? "[x]" : "[ ]"
+				const statusSummary = `WorkerA ${todo.nodes.workerA}, WorkerB ${todo.nodes.workerB}, Verifiers ${todo.nodes.verifier1}/${todo.nodes.verifier2}`
+				return `- ${checkbox} ${todo.title} (${statusSummary})`
+			})
+			.join("\n")
 	}
 
 	/**
